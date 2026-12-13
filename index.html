@@ -172,6 +172,20 @@
     }
     .toast.show { opacity: 1; }
     footer { color: var(--muted); text-align: center; font-size: 0.85rem; padding: 24px 0 40px; }
+    /* 개인추가공부 */
+    .s-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .s-head b { color: var(--text-strong); }
+    .s-tag { font-size: 0.75rem; color: var(--accent); border: 1px solid currentColor; border-radius: 4px; padding: 0 5px; }
+    .q-no { font-weight: 700; color: var(--primary); }
+    .q-mark { font-size: 0.8rem; color: var(--muted); margin-left: 4px; }
+    .formula { color: var(--warn); font-weight: 600; margin: 2px 0 6px; }
+    .s-ex { margin-top: 6px; padding: 4px 10px; border-left: 3px solid var(--primary); background: rgba(127,127,127,0.08); border-radius: 6px; }
+    .s-zh, .q-zh, .a-zh { color: var(--text-strong); font-size: 1.05rem; font-weight: 600; }
+    details.ans { margin-top: 8px; }
+    details.ans summary { cursor: pointer; color: var(--primary); font-size: 0.9rem; font-weight: 600; }
+    details.ans[open] summary { margin-bottom: 4px; }
+    .mine { color: var(--warn); font-size: 0.85rem; margin-top: 4px; }
+    .qcard.done { opacity: 0.55; }
   </style>
 </head>
 <body>
@@ -189,6 +203,7 @@
       <button data-tab="vocab">업무 단어</button>
       <button data-tab="starred">★ 즐겨찾기</button>
       <button data-tab="script">작문 연습</button>
+      <button data-tab="study">개인추가공부</button>
     </div>
   </nav>
 
@@ -203,6 +218,7 @@
     <section class="panel" id="panel-soften"></section>
     <section class="panel" id="panel-vocab"></section>
     <section class="panel" id="panel-starred"></section>
+    <section class="panel" id="panel-study"></section>
     <section class="panel" id="panel-script">
       <div class="group">
         <h2>작문 연습 <small>이 브라우저에 자동 저장돼요</small></h2>
@@ -654,6 +670,98 @@ const VOCAB_BASE = [
   ]},
 ];
 
+/* ───────────── 개인추가공부 (문장구조 문제 풀이 기록) ─────────────
+   새 라운드를 풀면 STUDY_ROUNDS에 { title, date, score, items } 하나를 추가하면 됨.
+   item: type 문제 유형, q 문제, qpy 문제 병음, qko 문제 뜻(해석 문제는 비움),
+         a 정답, apy 정답 병음, ako 정답 뜻, mine 내 답, mark 'o'|'tri'|'x', exp 설명, tag 약점 분류 */
+const STUDY_NOTES = [
+  { tag: '어순', title: '시간·장소 어순', formula: '주어 + 시간 + 在 + 장소 + 동사',
+    ex: [["我昨天在图书馆看书。", "Wǒ zuótiān zài túshūguǎn kànshū.", "나는 어제 도서관에서 책을 읽었다."],
+         ["我在食堂吃饭。", "Wǒ zài shítáng chīfàn.", "나는 식당에서 밥을 먹는다."]],
+    tip: '장소(在~)는 동사 앞에 와요. ✗ 我吃饭在食堂。' },
+  { tag: '把', title: '把자문', formula: '주어 + 把 + 목적어 + 동사 + 결과 + 了',
+    ex: [["我把作业写完了。", "Wǒ bǎ zuòyè xiě wán le.", "나는 숙제를 다 했다."],
+         ["他把门关上了。", "Tā bǎ mén guānshàng le.", "그는 문을 닫았다."],
+         ["我把书放在桌子上了。", "Wǒ bǎ shū fàng zài zhuōzi shang le.", "나는 책을 책상 위에 놓았다."]],
+    tip: '把 바로 뒤에는 목적어! 동사는 그 뒤에, 결과(完·上·干净·在~)를 붙여서. ✗ 我把吃蛋糕 → ⭕ 我把蛋糕吃完了' },
+  { tag: '比', title: '比 비교문', formula: 'A + 比 + B + 형용사 (+ 多了)',
+    ex: [["今天比昨天冷多了。", "Jīntiān bǐ zuótiān lěng duō le.", "오늘이 어제보다 훨씬 춥다."],
+         ["他比我高多了。", "Tā bǐ wǒ gāo duō le.", "그는 나보다 키가 훨씬 크다."]],
+    tip: '多了 = 훨씬. 比 문장에는 很을 쓰지 않아요. ✗ 他比我很高' },
+  { tag: '的/得', title: '的 / 得 구분', formula: '的 + 명사 · 동사 + 得 + 정도',
+    ex: [["这是我的手机。", "Zhè shì wǒ de shǒujī.", "이것은 내 휴대폰이다. (的: 명사 앞 '~의')"],
+         ["他跑得比我快。", "Tā pǎo de bǐ wǒ kuài.", "그는 나보다 빨리 달린다. (得: 동사 뒤 '~하는 정도가')"],
+         ["她唱得比我好。", "Tā chàng de bǐ wǒ hǎo.", "그녀는 나보다 노래를 잘 부른다."]],
+    tip: '뒤에 명사가 오면 的, 앞에 동사가 있으면 得. 발음은 둘 다 de라 쓸 때 조심!' },
+  { tag: '她/他', title: '她 / 他 구분', formula: '他 그(남자) · 她 그녀(여자) · 它 그것',
+    ex: [["她把衣服洗干净了。", "Tā bǎ yīfu xǐ gānjìng le.", "그녀는 옷을 깨끗하게 빨았다."],
+         ["他每天在公司工作。", "Tā měitiān zài gōngsī gōngzuò.", "그는 매일 회사에서 일한다."]],
+    tip: '셋 다 발음이 tā로 같아요. 한국어에 "그녀"가 나오면 女(여자) 들어간 她!' },
+];
+
+const STUDY_ROUNDS = [
+  { title: '1라운드', date: '2026-11-22', score: '5문제 중 2개 정답', items: [
+    { type: '어순 배열', tag: '어순', q: "在 / 我 / 图书馆 / 看书 / 昨天", qpy: "zài / wǒ / túshūguǎn / kànshū / zuótiān", qko: "~에서 / 나 / 도서관 / 책을 읽다 / 어제",
+      a: "昨天我在图书馆看书。", apy: "Zuótiān wǒ zài túshūguǎn kànshū.", ako: "어제 나는 도서관에서 책을 읽었다.", mine: "昨天我在图书馆看书", mark: 'o', exp: "시간 → 장소 → 동작 순서. 我昨天在图书馆看书。도 정답." },
+    { type: '빈칸 (了/过/着)', tag: '기타', q: "我去___北京两次。", qpy: "Wǒ qù ___ Běijīng liǎng cì.", qko: "나는 베이징에 두 번 가 ___.",
+      a: "我去过北京两次。", apy: "Wǒ qùguo Běijīng liǎng cì.", ako: "나는 베이징에 두 번 가 본 적이 있다.", mine: "过", mark: 'o', exp: "'~한 적 있다'(경험)는 过 guo." },
+    { type: '틀린 곳 고치기', tag: '어순', q: "我吃饭在食堂。", qpy: "Wǒ chīfàn zài shítáng.", qko: "나는 식당에서 밥을 먹는다. (틀린 문장)",
+      a: "我在食堂吃饭。", apy: "Wǒ zài shítáng chīfàn.", ako: "나는 식당에서 밥을 먹는다.", mine: "在", mark: 'tri', exp: "在가 문제인 건 맞아요. 장소(在食堂)는 동사 앞으로." },
+    { type: '把자문 바꾸기', tag: '把', q: "我写完了作业。→ 我把______。", qpy: "Wǒ xiě wán le zuòyè. → Wǒ bǎ ______.", qko: "나는 숙제를 다 했다.",
+      a: "我把作业写完了。", apy: "Wǒ bǎ zuòyè xiě wán le.", ako: "나는 숙제를 다 했다.", mine: "写作业", mark: 'x', exp: "把 + 목적어(作业) + 동사(写) + 결과(完) + 了." },
+    { type: '해석하기', tag: '的/得', q: "他跑得比我快多了。", qpy: "Tā pǎo de bǐ wǒ kuài duō le.", qko: "",
+      a: "그는 나보다 훨씬 빨리 달린다.", apy: "", ako: "", mine: "그는 내가 해결하기보다 얻었다", mark: 'x', exp: "跑得快 빨리 달린다 · 比我 나보다 · 多了 훨씬." },
+  ]},
+  { title: '2라운드', date: '2026-11-22', score: '6문제 중 2개 정답, 1개 거의 정답', items: [
+    { type: '어순 배열', tag: '어순', q: "在 / 他 / 公司 / 工作 / 每天", qpy: "zài / tā / gōngsī / gōngzuò / měitiān", qko: "~에서 / 그 / 회사 / 일하다 / 매일",
+      a: "他每天在公司工作。", apy: "Tā měitiān zài gōngsī gōngzuò.", ako: "그는 매일 회사에서 일한다.", mine: "每天他在公司工作", mark: 'o', exp: "每天他在公司工作。도 정답." },
+    { type: '틀린 곳 고치기', tag: '어순', q: "我学习汉语在家。", qpy: "Wǒ xuéxí Hànyǔ zài jiā.", qko: "나는 집에서 중국어를 공부한다. (틀린 문장)",
+      a: "我在家学习汉语。", apy: "Wǒ zài jiā xuéxí Hànyǔ.", ako: "나는 집에서 중국어를 공부한다.", mine: "我在家学习汉语", mark: 'o', exp: "장소(在家)는 동사 앞." },
+    { type: '把자문 바꾸기', tag: '把', q: "他喝完了咖啡。→ 他把______。", qpy: "Tā hē wán le kāfēi. → Tā bǎ ______.", qko: "그는 커피를 다 마셨다.",
+      a: "他把咖啡喝完了。", apy: "Tā bǎ kāfēi hē wán le.", ako: "그는 커피를 다 마셨다.", mine: "他把和咖啡", mark: 'x', exp: "把 뒤에 목적어(咖啡), 그다음 동사+결과(喝完)+了. 和 hé(~와)가 아니라 喝 hē(마시다)." },
+    { type: '把자문 어순 배열', tag: '把', q: "把 / 我 / 门 / 了 / 关上", qpy: "bǎ / wǒ / mén / le / guānshàng", qko: "~을 / 나 / 문 / (완료) / 닫다",
+      a: "我把门关上了。", apy: "Wǒ bǎ mén guānshàng le.", ako: "나는 문을 닫았다.", mine: "我们关上把", mark: 'x', exp: "주어는 我. 把 + 목적어(门) + 동사(关上) + 了." },
+    { type: '해석하기', tag: '比', q: "今天比昨天冷多了。", qpy: "Jīntiān bǐ zuótiān lěng duō le.", qko: "",
+      a: "오늘이 어제보다 훨씬 춥다.", apy: "", ako: "", mine: "어제보다 오늘 더 춥다", mark: 'tri', exp: "多了 = 훨씬. 빼먹지 않기!" },
+    { type: '중국어로 쓰기', tag: '的/得', q: "그녀는 나보다 노래를 잘 부른다.", qpy: "힌트: 唱得 chàng de, 好 hǎo", qko: "",
+      a: "她唱得比我好。", apy: "Tā chàng de bǐ wǒ hǎo.", ako: "그녀는 나보다 노래를 잘 부른다.", mine: "他比我好唱的", mark: 'x', exp: "그녀 = 她. 동사 + 得 + 比 + 대상 + 형용사. 的가 아니라 得." },
+  ]},
+  { title: '3라운드', date: '2026-11-23', score: '6문제 중 1개 정답, 3개 거의 정답', items: [
+    { type: '把자문 어순 배열', tag: '她/他', q: "把 / 她 / 衣服 / 洗干净 / 了", qpy: "bǎ / tā / yīfu / xǐ gānjìng / le", qko: "~을 / 그녀 / 옷 / 깨끗이 빨다 / (완료)",
+      a: "她把衣服洗干净了。", apy: "Tā bǎ yīfu xǐ gānjìng le.", ako: "그녀는 옷을 깨끗하게 빨았다.", mine: "他把衣服洗干净了", mark: 'tri', exp: "어순은 완벽! '그녀'는 她." },
+    { type: '把자문 바꾸기', tag: '把', q: "我吃完了蛋糕。→ 我把______。", qpy: "Wǒ chī wán le dàngāo. → Wǒ bǎ ______.", qko: "나는 케이크를 다 먹었다.",
+      a: "我把蛋糕吃完了。", apy: "Wǒ bǎ dàngāo chī wán le.", ako: "나는 케이크를 다 먹었다.", mine: "我把吃蛋糕", mark: 'x', exp: "把 뒤에 목적어(蛋糕) 먼저. '다 먹었다'는 吃完." },
+    { type: '틀린 곳 고치기', tag: '把', q: "他把关上门了。", qpy: "Tā bǎ guānshàng mén le.", qko: "그는 문을 닫았다. (틀린 문장)",
+      a: "他把门关上了。", apy: "Tā bǎ mén guānshàng le.", ako: "그는 문을 닫았다.", mine: "他把关上门", mark: 'x', exp: "把 바로 뒤에는 목적어(门)." },
+    { type: '중국어로 쓰기', tag: '把', q: "나는 책을 책상 위에 놓았다.", qpy: "힌트: 放在 fàng zài, 桌子上 zhuōzi shang", qko: "",
+      a: "我把书放在桌子上了。", apy: "Wǒ bǎ shū fàng zài zhuōzi shang le.", ako: "나는 책을 책상 위에 놓았다.", mine: "我把书放在小猴子上", mark: 'tri', exp: "구조는 완벽 😄 小猴子 xiǎo hóuzi는 '작은 원숭이'. 책상은 桌子 zhuōzi." },
+    { type: '比 어순 배열', tag: '比', q: "比 / 我 / 他 / 高 / 多了", qpy: "bǐ / wǒ / tā / gāo / duō le", qko: "~보다 / 나 / 그 / 키가 크다 / 훨씬",
+      a: "他比我高多了。", apy: "Tā bǐ wǒ gāo duō le.", ako: "그는 나보다 키가 훨씬 크다.", mine: "他比我高多了", mark: 'o', exp: "A + 比 + B + 형용사 + 多了." },
+    { type: '중국어로 쓰기', tag: '的/得', q: "그는 나보다 빨리 달린다.", qpy: "힌트: 跑得 pǎo de, 快 kuài", qko: "",
+      a: "他跑得比我快。", apy: "Tā pǎo de bǐ wǒ kuài.", ako: "그는 나보다 빨리 달린다.", mine: "他比我跑的快的", mark: 'tri', exp: "정도보어는 的가 아니라 得. 끝의 的는 빼기. 他比我跑得快。도 OK." },
+  ]},
+  { title: '약점 집중 연습', date: '', score: '把자문 · 的/得 · 她/他 새 문제', items: [
+    { type: '把자문 어순 배열', tag: '把', q: "把 / 我 / 手机 / 忘在 / 家里 / 了", qpy: "bǎ / wǒ / shǒujī / wàng zài / jiā li / le", qko: "~을 / 나 / 휴대폰 / ~에 두고 잊다 / 집 안 / (완료)",
+      a: "我把手机忘在家里了。", apy: "Wǒ bǎ shǒujī wàng zài jiā li le.", ako: "나는 휴대폰을 집에 두고 왔다.", exp: "주어 + 把 + 목적어(手机) + 동사(忘在) + 장소(家里) + 了." },
+    { type: '把자문 바꾸기', tag: '把', q: "她打开了窗户。→ 她把______。", qpy: "Tā dǎkāi le chuānghu. → Tā bǎ ______.", qko: "그녀는 창문을 열었다.",
+      a: "她把窗户打开了。", apy: "Tā bǎ chuānghu dǎkāi le.", ako: "그녀는 창문을 열었다.", exp: "목적어(窗户)를 把 바로 뒤로." },
+    { type: '틀린 곳 고치기', tag: '把', q: "我把看完了这本书。", qpy: "Wǒ bǎ kàn wán le zhè běn shū.", qko: "나는 이 책을 다 읽었다. (틀린 문장)",
+      a: "我把这本书看完了。", apy: "Wǒ bǎ zhè běn shū kàn wán le.", ako: "나는 이 책을 다 읽었다.", exp: "把 바로 뒤에 목적어(这本书), 동사+결과(看完)+了는 맨 끝." },
+    { type: '빈칸 (的/得)', tag: '的/得', q: "她说汉语说___很流利。", qpy: "Tā shuō Hànyǔ shuō ___ hěn liúlì.", qko: "그녀는 중국어를 아주 유창하게 한다.",
+      a: "她说汉语说得很流利。", apy: "Tā shuō Hànyǔ shuō de hěn liúlì.", ako: "그녀는 중국어를 아주 유창하게 한다.", exp: "동사(说) 뒤에서 '얼마나 잘하는지' → 得." },
+    { type: '빈칸 (的/得)', tag: '的/得', q: "这是我___手机。", qpy: "Zhè shì wǒ ___ shǒujī.", qko: "이것은 내 휴대폰이다.",
+      a: "这是我的手机。", apy: "Zhè shì wǒ de shǒujī.", ako: "이것은 내 휴대폰이다.", exp: "명사(手机) 앞 '~의' → 的." },
+    { type: '빈칸 (的/得)', tag: '的/得', q: "他今天来___很早。", qpy: "Tā jīntiān lái ___ hěn zǎo.", qko: "그는 오늘 아주 일찍 왔다.",
+      a: "他今天来得很早。", apy: "Tā jīntiān lái de hěn zǎo.", ako: "그는 오늘 아주 일찍 왔다.", exp: "동사(来) 뒤 정도 → 得." },
+    { type: '빈칸 (她/他)', tag: '她/他', q: "我妹妹在北京工作，___是老师。", qpy: "Wǒ mèimei zài Běijīng gōngzuò, ___ shì lǎoshī.", qko: "내 여동생은 베이징에서 일하는데, 그녀는 선생님이다.",
+      a: "我妹妹在北京工作，她是老师。", apy: "Wǒ mèimei zài Běijīng gōngzuò, tā shì lǎoshī.", ako: "내 여동생은 베이징에서 일하는데, 그녀는 선생님이다.", exp: "여동생(妹妹)은 여자 → 她." },
+    { type: '중국어로 쓰기', tag: '把', q: "그녀는 방을 깨끗하게 청소했다.", qpy: "힌트: 房间 fángjiān, 打扫干净 dǎsǎo gānjìng", qko: "",
+      a: "她把房间打扫干净了。", apy: "Tā bǎ fángjiān dǎsǎo gānjìng le.", ako: "그녀는 방을 깨끗하게 청소했다.", exp: "그녀 = 她. 把 + 房间 + 打扫干净 + 了." },
+    { type: '중국어로 쓰기', tag: '的/得', q: "그녀는 나보다 글씨를 예쁘게 쓴다.", qpy: "힌트: 字 zì, 写得 xiě de, 好看 hǎokàn", qko: "",
+      a: "她字写得比我好看。", apy: "Tā zì xiě de bǐ wǒ hǎokàn.", ako: "그녀는 나보다 글씨를 예쁘게 쓴다.", exp: "동사(写) + 得 + 比 + 대상 + 형용사. 她写字写得比我好看。도 OK." },
+  ]},
+];
+
 /* ───────────── 저장소 (이 브라우저에만) ───────────── */
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
@@ -716,11 +824,58 @@ function vocabHTML() {
   </div>`).join('');
 }
 
+// 개인추가공부: 문법 정리 + 라운드별 문제. "다 알아요" 표시는 이 브라우저에만 저장.
+let studyDone = new Set(store.get('zh.studyDone', []));
+const MARK = { o: ['⭕', '정답'], tri: ['🔺', '거의 정답'], x: ['❌', '오답'] };
+function studyHTML() {
+  const onlyTodo = store.get('zh.studyTodo', false);
+  const all = STUDY_ROUNDS.flatMap(r => r.items);
+  const weak = {};
+  all.forEach(it => { if (it.mark && it.mark !== 'o') weak[it.tag] = (weak[it.tag] || 0) + 1; });
+  const weakChips = Object.entries(weak).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<span class="chip">${esc(t)} <b>${n}</b></span>`).join('');
+  const notes = `<div class="group"><h2>문법 정리 <small>헷갈렸던 문장 구조 공식</small></h2>
+    ${STUDY_NOTES.map(n => `<div class="card scard" data-search="${esc(norm(n.title + ' ' + n.formula + ' ' + n.tip + ' ' + n.ex.flat().join(' ')))}"><div class="body">
+      <div class="s-head"><span class="s-tag">${esc(n.tag)}</span><b>${esc(n.title)}</b></div>
+      <div class="formula">${esc(n.formula)}</div>
+      ${n.ex.map(e => `<div class="s-ex"><span class="s-zh">${esc(e[0])}</span> <button class="exsay" data-act="say" data-text="${esc(e[0])}" title="듣기">🔊</button><div class="ex-py">${esc(e[1])}</div><div class="ex-ko">${esc(e[2])}</div></div>`).join('')}
+      <div class="note">💡 ${esc(n.tip)}</div>
+    </div></div>`).join('')}
+  </div>`;
+  const rounds = STUDY_ROUNDS.map((r, ri) => {
+    const items = r.items.map((it, i) => ({ it, i, key: r.title + '#' + i })).filter(x => !onlyTodo || !studyDone.has(x.key));
+    return `<div class="group"><h2>${esc(r.title)} <small>${esc([r.date, r.score].filter(Boolean).join(' · '))}</small></h2>
+      ${items.length ? items.map(({ it, i, key }) => {
+        const done = studyDone.has(key), m = MARK[it.mark];
+        return `<div class="card qcard ${done ? 'done' : ''}" data-search="${esc(norm([it.type, it.tag, it.q, it.qpy, it.qko, it.a, it.apy, it.ako, it.exp].join(' ')))}"><div class="body">
+          <div class="s-head"><span class="q-no">${i + 1}</span><span class="s-tag">${esc(it.type)}</span>${m ? `<span class="q-mark">${m[0]} ${m[1]}</span>` : ''}</div>
+          <div class="q-zh">${esc(it.q)}</div>
+          ${it.qpy ? `<div class="ex-py">${esc(it.qpy)}</div>` : ''}
+          ${it.qko ? `<div class="ex-ko">${esc(it.qko)}</div>` : ''}
+          <details class="ans"><summary>정답 보기</summary>
+            <div class="a-zh">${esc(it.a)}${it.apy ? ` <button class="exsay" data-act="say" data-text="${esc(it.a)}" title="듣기">🔊</button>` : ''}</div>
+            ${it.apy ? `<div class="ex-py">${esc(it.apy)}</div>` : ''}
+            ${it.ako ? `<div class="ex-ko">${esc(it.ako)}</div>` : ''}
+            ${it.mine ? `<div class="mine">내 답: ${esc(it.mine)}</div>` : ''}
+            ${it.exp ? `<div class="note">💡 ${esc(it.exp)}</div>` : ''}
+          </details>
+        </div>
+        <div class="actions"><button class="iconbtn ${done ? 'on' : ''}" data-act="studydone" data-key="${esc(key)}" title="이제 알아요">${done ? '✓' : '○'}</button></div></div>`;
+      }).join('') : `<div class="empty">이 라운드는 다 알아요 👏</div>`}
+    </div>`;
+  }).join('');
+  return `<div class="group"><h2>개인추가공부 <small>문장구조 문제 풀이 기록</small></h2>
+    <div class="row" style="margin-top:0">${weakChips ? `<span class="hint" style="margin:0">자주 틀린 유형</span>${weakChips}` : ''}</div>
+    <div class="row"><label class="toggle"><input type="checkbox" id="studyTodo" ${onlyTodo ? 'checked' : ''}/> 아직 모르는 문제만 보기</label>
+      <span class="hint" style="margin:0">○를 누르면 '이제 알아요'로 표시돼요 (${all.length}문제 중 ${STUDY_ROUNDS.reduce((n, r) => n + r.items.filter((_, i) => studyDone.has(r.title + '#' + i)).length, 0)}개)</span></div>
+  </div>` + notes + rounds;
+}
+
 function render() {
   document.getElementById('panel-phrases').innerHTML = groupsHTML(PHRASES);
   document.getElementById('panel-soften').innerHTML = groupsHTML(SOFTEN);
 
   document.getElementById('panel-vocab').innerHTML = vocabHTML();
+  document.getElementById('panel-study').innerHTML = studyHTML();
 
   const all = [...PHRASES, ...SOFTEN, ...VOCAB_BASE].flatMap(g => g.items);
   const starredItems = all.filter((it, i, arr) => stars.has(keyOf(it)) && arr.findIndex(x => keyOf(x) === keyOf(it)) === i);
@@ -861,10 +1016,19 @@ document.addEventListener('click', async e => {
     stars.has(k) ? stars.delete(k) : stars.add(k);
     store.set('zh.stars', [...stars]); render();
   }
+  if (act === 'studydone') {
+    const k = b.dataset.key;
+    studyDone.has(k) ? studyDone.delete(k) : studyDone.add(k);
+    store.set('zh.studyDone', [...studyDone]); render();
+  }
   if (act === 'del') {
     myWords = myWords.filter(w => w.en !== b.dataset.key);
     store.set('zh.myWords', myWords); render();
   }
+});
+
+document.addEventListener('change', e => {
+  if (e.target.id === 'studyTodo') { store.set('zh.studyTodo', e.target.checked); render(); }
 });
 
 const practice = document.getElementById('practice');
