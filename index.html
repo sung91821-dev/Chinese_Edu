@@ -201,6 +201,7 @@
       <button data-tab="phrases" class="active">기초·발표 문장</button>
       <button data-tab="soften">공손하게 말하기</button>
       <button data-tab="vocab">업무 단어</button>
+      <button data-tab="office">회사 대화·농담</button>
       <button data-tab="starred">★ 즐겨찾기</button>
       <button data-tab="script">작문 연습</button>
       <button data-tab="study">개인추가공부</button>
@@ -217,6 +218,7 @@
     <section class="panel active" id="panel-phrases"></section>
     <section class="panel" id="panel-soften"></section>
     <section class="panel" id="panel-vocab"></section>
+    <section class="panel" id="panel-office"></section>
     <section class="panel" id="panel-starred"></section>
     <section class="panel" id="panel-study"></section>
     <section class="panel" id="panel-script">
@@ -762,6 +764,73 @@ const STUDY_ROUNDS = [
   ]},
 ];
 
+// 회사에서 자주 쓰는 말: 업무 중 가볍게 주고받는 말과 농담
+const OFFICE = [
+  { title: "출근·아침 인사", sub: "早上打招呼", items: [
+    { en: "早！周末过得好吗？", py: "Zǎo! Zhōumò guò de hǎo ma?", ko: "좋은 아침이에요! 주말 잘 보내셨어요?", note: "월요일 아침 단골 인사" },
+    { en: "最近怎么样？", py: "Zuìjìn zěnmeyàng?", ko: "요즘 어때요?" },
+    { en: "还行，老样子，挺忙的。", py: "Hái xíng, lǎo yàngzi, tǐng máng de.", ko: "나쁘지 않아요. 늘 그렇듯 바빠요." },
+    { en: "今天早上堵车太厉害了。", py: "Jīntiān zǎoshang dǔchē tài lìhai le.", ko: "오늘 아침에 차가 엄청 막혔어요." },
+    { en: "今天好冷啊！", py: "Jīntiān hǎo lěng a!", ko: "오늘 진짜 춥죠?", note: "날씨 얘기는 어느 나라에서나 무난한 시작" },
+    { en: "终于到星期五了！周末有什么打算？", py: "Zhōngyú dào xīngqīwǔ le! Zhōumò yǒu shénme dǎsuàn?", ko: "드디어 금요일이네요! 주말에 계획 있어요?" },
+    { en: "辛苦了！明天见。", py: "Xīnkǔ le! Míngtiān jiàn.", ko: "수고하셨어요! 내일 봬요.", note: "퇴근할 때 인사 · 辛苦了 = 수고하셨어요" },
+  ]},
+  { title: "업무 중 짧게 주고받는 말", sub: "工作中的简单对话", items: [
+    { en: "你现在有空吗？", py: "Nǐ xiànzài yǒu kòng ma?", ko: "잠깐 시간 괜찮으세요?" },
+    { en: "问你一个问题。", py: "Wèn nǐ yí ge wèntí.", ko: "잠깐 하나만 물어볼게요." },
+    { en: "你能帮我看一下吗？", py: "Nǐ néng bāng wǒ kàn yíxià ma?", ko: "이거 좀 봐줄 수 있어요?" },
+    { en: "好的，我马上处理。", py: "Hǎo de, wǒ mǎshàng chǔlǐ.", ko: "알겠어요, 바로 할게요." },
+    { en: "不着急。", py: "Bù zháojí.", ko: "급한 거 아니에요." },
+    { en: "我确认一下再告诉你。", py: "Wǒ quèrèn yíxià zài gàosu nǐ.", ko: "확인하고 다시 알려드릴게요." },
+    { en: "需要什么就跟我说。", py: "Xūyào shénme jiù gēn wǒ shuō.", ko: "필요한 거 있으면 말해요." },
+    { en: "不好意思，我今天忙死了。", py: "Bù hǎoyìsi, wǒ jīntiān máng sǐ le.", ko: "미안해요, 오늘 일이 너무 많아서요.", note: "忙死了 = 바빠 죽겠다 (가벼운 과장)" },
+    { en: "谢谢，你帮了我大忙！", py: "Xièxie, nǐ bāng le wǒ dà máng!", ko: "고마워요, 덕분에 살았어요!" },
+  ]},
+  { title: "회의 전후 가벼운 말", sub: "开会前后", items: [
+    { en: "会议还开吗？", py: "Huìyì hái kāi ma?", ko: "이 회의 그대로 하는 거죠?" },
+    { en: "不好意思，我来晚了，上一个会开久了。", py: "Bù hǎoyìsi, wǒ lái wǎn le, shàng yí ge huì kāi jiǔ le.", ko: "늦어서 미안해요, 앞 회의가 길어졌어요." },
+    { en: "你静音了。", py: "Nǐ jìngyīn le.", ko: "음소거 되어 있어요.", note: "온라인 회의 단골 멘트" },
+    { en: "今天的会很有收获。", py: "Jīntiān de huì hěn yǒu shōuhuò.", ko: "오늘 회의 알찼네요." },
+    { en: "我们边喝咖啡边聊吧。", py: "Wǒmen biān hē kāfēi biān liáo ba.", ko: "커피 한잔하면서 계속 얘기해요." },
+    { en: "会议记录我稍后发给你。", py: "Huìyì jìlù wǒ shāohòu fā gěi nǐ.", ko: "회의록은 이따 보내드릴게요." },
+  ]},
+  { title: "점심·커피·퇴근", sub: "午饭·咖啡·下班", items: [
+    { en: "一起吃午饭吧？", py: "Yìqǐ chī wǔfàn ba?", ko: "점심 같이 먹을래요?" },
+    { en: "你想吃什么？", py: "Nǐ xiǎng chī shénme?", ko: "뭐 먹고 싶어요?" },
+    { en: "我都可以。", py: "Wǒ dōu kěyǐ.", ko: "저는 아무거나 좋아요." },
+    { en: "要不要喝杯咖啡？", py: "Yào bu yào hē bēi kāfēi?", ko: "커피 한잔할래요?" },
+    { en: "今天我请客。", py: "Jīntiān wǒ qǐngkè.", ko: "오늘은 제가 살게요." },
+    { en: "你要下班了吗？", py: "Nǐ yào xiàbān le ma?", ko: "퇴근하세요?" },
+    { en: "今天就到这儿吧。", py: "Jīntiān jiù dào zhèr ba.", ko: "오늘은 여기까지 해요." },
+  ]},
+  { title: "칭찬·응원·감사", sub: "夸奖·加油·感谢", items: [
+    { en: "你的报告讲得太好了！", py: "Nǐ de bàogào jiǎng de tài hǎo le!", ko: "발표 정말 잘했어요!" },
+    { en: "太棒了！", py: "Tài bàng le!", ko: "완벽했어요!" },
+    { en: "今天加油！你一定行。", py: "Jīntiān jiāyóu! Nǐ yídìng xíng.", ko: "오늘 잘하세요! 할 수 있어요.", note: "발표 앞둔 동료에게" },
+    { en: "今天谢谢你的帮忙。", py: "Jīntiān xièxie nǐ de bāngmáng.", ko: "오늘 도와줘서 고마워요." },
+    { en: "我欠你一个人情。", py: "Wǒ qiàn nǐ yí ge rénqíng.", ko: "신세 졌어요, 다음에 갚을게요." },
+    { en: "坚持一下，快到周五了。", py: "Jiānchí yíxià, kuài dào zhōuwǔ le.", ko: "조금만 버텨요, 곧 금요일이에요." },
+  ]},
+  { title: "가벼운 농담", sub: "办公室玩笑", items: [
+    { en: "喝咖啡之前，我的大脑还没上班。", py: "Hē kāfēi zhīqián, wǒ de dànǎo hái méi shàngbān.", ko: "커피 마시기 전엔 제 뇌가 아직 출근 안 했어요.", note: "아침에 멍할 때" },
+    { en: "又是星期一？上星期不是刚过吗？", py: "Yòu shì xīngqīyī? Shàng xīngqī bú shì gāng guò ma?", ko: "또 월요일이에요? 지난주에도 있었던 것 같은데." },
+    { en: "还没到星期五吗？", py: "Hái méi dào xīngqīwǔ ma?", ko: "아직 금요일 아니에요?", note: "월요일·화요일에 하면 더 웃겨요" },
+    { en: "这个会发个邮件就行了吧。", py: "Zhège huì fā ge yóujiàn jiù xíng le ba.", ko: "이 회의, 이메일 한 통이면 됐을 것 같은데요.", note: "친한 동료끼리만, 회의 끝나고 조용히" },
+    { en: "打印机好像不喜欢我。", py: "Dǎyìnjī hǎoxiàng bù xǐhuan wǒ.", ko: "프린터가 저를 싫어하나 봐요." },
+    { en: "你试过重启吗？", py: "Nǐ shì guo chóngqǐ ma?", ko: "껐다 켜봤어요?", note: "IT·자동화 업계 국민 농담. 장비가 이상할 때" },
+    { en: "测试的时候明明没问题！", py: "Cèshì de shíhou míngmíng méi wèntí!", ko: "테스트할 땐 잘 됐는데요!", note: "현장에서 문제 생겼을 때 엔지니어끼리 공감 농담" },
+    { en: "我的PLC比我的闹钟还靠谱。", py: "Wǒ de PLC bǐ wǒ de nàozhōng hái kàopǔ.", ko: "제 PLC가 제 알람시계보다 더 믿음직해요.", note: "지각했을 때 · 우리 업계 농담" },
+    { en: "这个问题吃完饭再回答，我的脑子在午休。", py: "Zhège wèntí chī wán fàn zài huídá, wǒ de nǎozi zài wǔxiū.", ko: "그 질문은 점심 먹고 답할게요. 지금 뇌가 점심시간이라서요.", note: "점심 직전 회의에서" },
+  ]},
+  { title: "농담에 반응하기", sub: "回应玩笑", items: [
+    { en: "哈哈，说得好！", py: "Hāhā, shuō de hǎo!", ko: "하하, 그거 웃기네요!" },
+    { en: "可不是嘛！", py: "Kě bú shì ma!", ko: "그러니까요! (완전 공감)" },
+    { en: "真的吗？不会吧！", py: "Zhēn de ma? Bú huì ba!", ko: "진짜요? 말도 안 돼!" },
+    { en: "开玩笑的。", py: "Kāi wánxiào de.", ko: "농담이에요.", note: "내 농담이 안 통했을 때" },
+    { en: "你让我今天心情很好。", py: "Nǐ ràng wǒ jīntiān xīnqíng hěn hǎo.", ko: "덕분에 오늘 기분 좋아졌어요." },
+  ]},
+];
+
 /* ───────────── 저장소 (이 브라우저에만) ───────────── */
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
@@ -873,11 +942,12 @@ function studyHTML() {
 function render() {
   document.getElementById('panel-phrases').innerHTML = groupsHTML(PHRASES);
   document.getElementById('panel-soften').innerHTML = groupsHTML(SOFTEN);
+  document.getElementById('panel-office').innerHTML = groupsHTML(OFFICE);
 
   document.getElementById('panel-vocab').innerHTML = vocabHTML();
   document.getElementById('panel-study').innerHTML = studyHTML();
 
-  const all = [...PHRASES, ...SOFTEN, ...VOCAB_BASE].flatMap(g => g.items);
+  const all = [...PHRASES, ...SOFTEN, ...OFFICE, ...VOCAB_BASE].flatMap(g => g.items);
   const starredItems = all.filter((it, i, arr) => stars.has(keyOf(it)) && arr.findIndex(x => keyOf(x) === keyOf(it)) === i);
   document.getElementById('panel-starred').innerHTML = groupsHTML([{ title: '즐겨찾기', sub: '발표 전에 빠르게 훑어보기', items: starredItems, empty: '☆를 눌러 자주 볼 문장을 모아두세요.' }]);
 
