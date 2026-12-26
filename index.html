@@ -201,6 +201,7 @@
       <button data-tab="phrases" class="active">기초·발표 문장</button>
       <button data-tab="soften">공손하게 말하기</button>
       <button data-tab="vocab">업무 단어</button>
+      <button data-tab="calls">컨퍼런스콜</button>
       <button data-tab="office">회사 대화·농담</button>
       <button data-tab="starred">★ 즐겨찾기</button>
       <button data-tab="script">작문 연습</button>
@@ -218,6 +219,7 @@
     <section class="panel active" id="panel-phrases"></section>
     <section class="panel" id="panel-soften"></section>
     <section class="panel" id="panel-vocab"></section>
+    <section class="panel" id="panel-calls"></section>
     <section class="panel" id="panel-office"></section>
     <section class="panel" id="panel-starred"></section>
     <section class="panel" id="panel-study"></section>
@@ -764,6 +766,121 @@ const STUDY_ROUNDS = [
   ]},
 ];
 
+// 컨퍼런스콜: 온라인·전화 회의에서 상황별로 바로 꺼내 쓰는 문장
+const CALLS = [
+  { title: "1. 인사 & 회의 시작", sub: "问候与开场", items: [
+    { en: "大家好，谢谢大家参加今天的会议。", py: "Dàjiā hǎo, xièxie dàjiā cānjiā jīntiān de huìyì.", ko: "여러분 안녕하세요, 오늘 콜에 참석해 주셔서 감사합니다." },
+    { en: "我是菲尼克斯电气韩国公司的___。", py: "Wǒ shì Fēiníkèsī Diànqì Hánguó gōngsī de ___.", ko: "피닉스컨택트 코리아의 ___입니다.", note: "전화·온라인에서 자기소개할 때" },
+    { en: "刚才是哪位进来了？", py: "Gāngcái shì nǎ wèi jìnlái le?", ko: "방금 누가 들어오셨나요?", note: "입장 알림 소리가 났을 때" },
+    { en: "人都到齐了吗？还有谁没到？", py: "Rén dōu dàoqí le ma? Hái yǒu shéi méi dào?", ko: "다 오셨나요, 아니면 아직 안 오신 분 있나요?" },
+    { en: "金经理会晚几分钟进来。", py: "Jīn jīnglǐ huì wǎn jǐ fēnzhōng jìnlái.", ko: "김 매니저님은 몇 분 늦게 들어오십니다.", note: "金经理 = 김 매니저님. 중국어는 성 뒤에 직함을 붙여요" },
+    { en: "我们先简单介绍一下自己吧。", py: "Wǒmen xiān jiǎndān jièshào yíxià zìjǐ ba.", ko: "간단한 자기소개부터 시작하죠." },
+    { en: "今天会议的目的是___。", py: "Jīntiān huìyì de mùdì shì ___.", ko: "오늘 콜의 목표는 ___입니다." },
+    { en: "今天有三个议题。", py: "Jīntiān yǒu sān ge yìtí.", ko: "오늘 안건은 세 가지입니다." },
+    { en: "我们只有三十分钟，直接开始吧。", py: "Wǒmen zhǐ yǒu sānshí fēnzhōng, zhíjiē kāishǐ ba.", ko: "30분밖에 없으니 바로 본론으로 들어가겠습니다." },
+    { en: "我可以录一下这个会议吗？", py: "Wǒ kěyǐ lù yíxià zhège huìyì ma?", ko: "이 콜을 녹화해도 괜찮을까요?", note: "녹화 전에 꼭 먼저 물어보기" },
+    { en: "今天谁来做会议记录？", py: "Jīntiān shéi lái zuò huìyì jìlù?", ko: "오늘 회의록은 누가 맡아 주실 수 있나요?" },
+  ]},
+  { title: "2. 소리·화면·연결 문제", sub: "声音、屏幕和网络", items: [
+    { en: "现在能听到我说话吗？", py: "Xiànzài néng tīngdào wǒ shuōhuà ma?", ko: "이제 제 목소리 들리세요?" },
+    { en: "听得很清楚。", py: "Tīng de hěn qīngchu.", ko: "아주 또렷하게 잘 들립니다." },
+    { en: "你的声音有点断断续续。", py: "Nǐ de shēngyīn yǒudiǎn duànduàn xùxù.", ko: "소리가 조금 끊겨요." },
+    { en: "有回音。", py: "Yǒu huíyīn.", ko: "소리가 울려요." },
+    { en: "请您说大声一点，好吗？", py: "Qǐng nín shuō dàshēng yìdiǎn, hǎo ma?", ko: "조금만 더 크게 말씀해 주시겠어요?" },
+    { en: "不说话的时候，请把麦克风静音。", py: "Bù shuōhuà de shíhou, qǐng bǎ màikèfēng jìngyīn.", ko: "말씀 안 하실 때는 마이크를 꺼 주시겠어요?" },
+    { en: "不好意思，我刚才静音了。", py: "Bù hǎoyìsi, wǒ gāngcái jìngyīn le.", ko: "죄송해요, 음소거 상태였네요." },
+    { en: "我共享一下屏幕。", py: "Wǒ gòngxiǎng yíxià píngmù.", ko: "제 화면을 공유하겠습니다." },
+    { en: "现在能看到幻灯片吗？", py: "Xiànzài néng kàndào huàndēngpiàn ma?", ko: "이제 슬라이드 보이세요?" },
+    { en: "你的屏幕好像卡住了。", py: "Nǐ de píngmù hǎoxiàng kǎzhù le.", ko: "화면이 멈춘 것 같아요." },
+    { en: "我的网络不稳定，我退出再重新进来。", py: "Wǒ de wǎngluò bù wěndìng, wǒ tuìchū zài chóngxīn jìnlái.", ko: "연결이 불안정해서 나갔다가 다시 들어올게요." },
+    { en: "不好意思，我刚才掉线了。你们说到哪儿了？", py: "Bù hǎoyìsi, wǒ gāngcái diàoxiàn le. Nǐmen shuō dào nǎr le?", ko: "죄송해요, 연결이 끊겼었어요. 제가 놓친 내용이 뭐죠?" },
+  ]},
+  { title: "3. 진행 & 전환", sub: "推进与转换话题", items: [
+    { en: "我们先看第一个议题。", py: "Wǒmen xiān kàn dì yī ge yìtí.", ko: "첫 번째 안건부터 시작하겠습니다." },
+    { en: "下面请___来说一下。", py: "Xiàmiàn qǐng ___ lái shuō yíxià.", ko: "___님께 넘기겠습니다.", note: "발언권을 넘길 때" },
+    { en: "请简单介绍一下___的进展，好吗？", py: "Qǐng jiǎndān jièshào yíxià ___ de jìnzhǎn, hǎo ma?", ko: "___ 진행 상황을 간단히 공유해 주시겠어요?" },
+    { en: "如果没有别的意见，我们看下一个议题。", py: "Rúguǒ méiyǒu bié de yìjiàn, wǒmen kàn xià yí ge yìtí.", ko: "더 의견 없으시면 다음 안건으로 넘어가겠습니다." },
+    { en: "这个我们最后再谈。", py: "Zhège wǒmen zuìhòu zài tán.", ko: "이 건은 마지막에 다시 얘기하죠." },
+    { en: "我们好像有点跑题了。", py: "Wǒmen hǎoxiàng yǒudiǎn pǎotí le.", ko: "얘기가 주제에서 조금 벗어난 것 같습니다." },
+    { en: "细节我们另外开会讨论吧。", py: "Xìjié wǒmen lìngwài kāihuì tǎolùn ba.", ko: "자세한 내용은 따로 콜을 잡아서 얘기하죠." },
+    { en: "不好意思打断一下，我可以补充一点吗？", py: "Bù hǎoyìsi dǎduàn yíxià, wǒ kěyǐ bǔchōng yìdiǎn ma?", ko: "말씀 중에 죄송하지만, 하나 덧붙여도 될까요?" },
+    { en: "您先说。", py: "Nín xiān shuō.", ko: "먼저 말씀하세요.", note: "두 사람이 동시에 말했을 때" },
+    { en: "我们还有十分钟左右。", py: "Wǒmen hái yǒu shí fēnzhōng zuǒyòu.", ko: "10분 정도 남았습니다." },
+  ]},
+  { title: "4. 의견 제시", sub: "表达意见", items: [
+    { en: "我个人认为，___。", py: "Wǒ gèrén rènwéi, ___.", ko: "제 생각에는 ___." },
+    { en: "从技术角度来看，___。", py: "Cóng jìshù jiǎodù lái kàn, ___.", ko: "기술적인 관점에서 보면 ___.", note: "技术 자리에 销售(영업), 客户(고객)를 넣어도 돼요" },
+    { en: "根据我们在韩国的经验，___。", py: "Gēnjù wǒmen zài Hánguó de jīngyàn, ___.", ko: "한국에서의 경험으로 보면 ___.", note: "본사·해외 지사와 얘기할 때 유용해요" },
+    { en: "我建议我们___。", py: "Wǒ jiànyì wǒmen ___.", ko: "___하는 것을 제안드립니다." },
+    { en: "___怎么样？", py: "___ zěnmeyàng?", ko: "___은 어떨까요?" },
+    { en: "一个办法是___。", py: "Yí ge bànfǎ shì ___.", ko: "한 가지 방법은 ___하는 것입니다." },
+    { en: "我觉得主要的问题是___。", py: "Wǒ juéde zhǔyào de wèntí shì ___.", ko: "가장 큰 문제는 ___인 것 같습니다." },
+    { en: "客户最关心的是价格。", py: "Kèhù zuì guānxīn de shì jiàgé.", ko: "고객이 가장 걱정하는 부분은 가격입니다.", note: "价格 자리에 交期(납기), 质量(품질)을 넣어 연습해 보세요" },
+    { en: "您觉得怎么样？", py: "Nín juéde zěnmeyàng?", ko: "이 부분 어떻게 생각하세요?" },
+    { en: "___，我想听听您的意见。", py: "___, wǒ xiǎng tīngting nín de yìjiàn.", ko: "___님 의견을 듣고 싶습니다.", note: "조용한 참석자에게 말을 걸 때" },
+  ]},
+  { title: "5. 동의 & 반대", sub: "同意与反对", items: [
+    { en: "我完全同意。", py: "Wǒ wánquán tóngyì.", ko: "전적으로 동의합니다." },
+    { en: "有道理。", py: "Yǒu dàolǐ.", ko: "일리가 있네요." },
+    { en: "我们这边没问题。", py: "Wǒmen zhèbiān méi wèntí.", ko: "저희는 그렇게 해도 좋습니다." },
+    { en: "我基本同意，不过___。", py: "Wǒ jīběn tóngyì, búguò ___.", ko: "전반적으로는 동의하지만, ___." },
+    { en: "我明白您的意思，不过我的看法有点不同。", py: "Wǒ míngbai nín de yìsi, búguò wǒ de kànfǎ yǒudiǎn bùtóng.", ko: "무슨 말씀인지는 알겠지만, 저는 조금 다르게 봅니다.", note: "부드럽게 반대할 때" },
+    { en: "我不确定这个适不适合我们的市场。", py: "Wǒ bú quèdìng zhège shì bu shìhé wǒmen de shìchǎng.", ko: "저희 시장에는 맞을지 잘 모르겠습니다.", note: "No라고 바로 말하지 않고 돌려 말하기" },
+    { en: "我有一点担心。", py: "Wǒ yǒu yìdiǎn dānxīn.", ko: "한 가지 걱정되는 점이 있습니다." },
+    { en: "不好意思，这个恐怕不行。", py: "Bù hǎoyìsi, zhège kǒngpà bùxíng.", ko: "죄송하지만 그건 어렵습니다." },
+    { en: "我们能不能找一个折中的办法？", py: "Wǒmen néng bu néng zhǎo yí ge zhézhōng de bànfǎ?", ko: "중간 지점을 찾을 수 있을까요?" },
+    { en: "大家都同意吗？", py: "Dàjiā dōu tóngyì ma?", ko: "모두 동의하시나요?" },
+  ]},
+  { title: "6. 질문 & 확인", sub: "提问与确认", items: [
+    { en: "不好意思，我没听清楚。", py: "Bù hǎoyìsi, wǒ méi tīng qīngchu.", ko: "죄송해요, 잘 못 들었습니다." },
+    { en: "您能慢一点再说一遍吗？", py: "Nín néng màn yìdiǎn zài shuō yí biàn ma?", ko: "조금만 천천히 다시 말씀해 주시겠어요?" },
+    { en: "___是什么意思？", py: "___ shì shénme yìsi?", ko: "___이 무슨 뜻인가요?" },
+    { en: "我确认一下我的理解对不对。", py: "Wǒ quèrèn yíxià wǒ de lǐjiě duì bu duì.", ko: "제가 맞게 이해했는지 확인할게요." },
+    { en: "您的意思是___，对吗？", py: "Nín de yìsi shì ___, duì ma?", ko: "그러니까 ___라는 말씀이시죠?" },
+    { en: "您能说得更详细一点吗？", py: "Nín néng shuō de gèng xiángxì yìdiǎn ma?", ko: "좀 더 자세히 설명해 주시겠어요?" },
+    { en: "您能打在聊天框里吗？", py: "Nín néng dǎ zài liáotiānkuàng lǐ ma?", ko: "채팅창에 적어 주시겠어요?", note: "숫자, 이름, 품번을 못 알아들었을 때 좋아요" },
+    { en: "这个由谁负责？", py: "Zhège yóu shéi fùzé?", ko: "이 건은 누가 담당하시나요?" },
+    { en: "现在是什么情况？", py: "Xiànzài shì shénme qíngkuàng?", ko: "현재 상황이 어떤가요?" },
+    { en: "大家都清楚了吗？", py: "Dàjiā dōu qīngchu le ma?", ko: "모두 이해되셨나요?" },
+  ]},
+  { title: "7. 일정 & 납기 조율", sub: "时间与交期", items: [
+    { en: "您什么时候需要？", py: "Nín shénme shíhou xūyào?", ko: "언제까지 필요하세요?" },
+    { en: "星期五之前能发给我吗？", py: "Xīngqīwǔ zhīqián néng fā gěi wǒ ma?", ko: "금요일까지 보내주실 수 있나요?" },
+    { en: "现在的交期是多长时间？", py: "Xiànzài de jiāoqī shì duō cháng shíjiān?", ko: "현재 납기가 얼마나 걸리나요?", note: "交期 = 납기" },
+    { en: "能不能提前交货？", py: "Néng bu néng tíqián jiāohuò?", ko: "납기를 앞당길 방법이 있을까요?" },
+    { en: "客户在等我们的答复。", py: "Kèhù zài děng wǒmen de dáfù.", ko: "고객이 저희 답변을 기다리고 있습니다." },
+    { en: "我们在按计划进行。", py: "Wǒmen zài àn jìhuà jìnxíng.", ko: "일정대로 진행되고 있습니다." },
+    { en: "我们比计划晚了一个星期左右。", py: "Wǒmen bǐ jìhuà wǎn le yí ge xīngqī zuǒyòu.", ko: "일정보다 일주일 정도 늦어지고 있습니다." },
+    { en: "我们还需要一点时间。", py: "Wǒmen hái xūyào yìdiǎn shíjiān.", ko: "시간이 조금 더 필요합니다." },
+    { en: "下周二韩国时间下午四点可以吗？", py: "Xià zhōu'èr Hánguó shíjiān xiàwǔ sì diǎn kěyǐ ma?", ko: "다음 주 화요일 한국 시간 오후 4시 괜찮으세요?", note: "시차가 있으니 어느 나라 시간인지 꼭 말하기" },
+    { en: "会议可以改到别的时间吗？", py: "Huìyì kěyǐ gǎi dào bié de shíjiān ma?", ko: "콜을 다른 날로 옮길 수 있을까요?" },
+  ]},
+  { title: "8. 곤란한 상황 대응", sub: "应对难题", items: [
+    { en: "这个我现在不能回答，我去了解一下。", py: "Zhège wǒ xiànzài bù néng huídá, wǒ qù liǎojiě yíxià.", ko: "지금 바로 답드리긴 어렵지만 알아보겠습니다." },
+    { en: "我需要先和我的团队确认一下。", py: "Wǒ xūyào xiān hé wǒ de tuánduì quèrèn yíxià.", ko: "먼저 팀과 확인해 봐야 합니다.", note: "그 자리에서 바로 약속하기 어려울 때" },
+    { en: "我明天之前给您答复。", py: "Wǒ míngtiān zhīqián gěi nín dáfù.", ko: "내일까지 답변드리겠습니다." },
+    { en: "给您带来不便，非常抱歉。", py: "Gěi nín dàilái búbiàn, fēicháng bàoqiàn.", ko: "불편을 드려 죄송합니다." },
+    { en: "我们正在查原因。", py: "Wǒmen zhèngzài chá yuányīn.", ko: "원인을 확인하고 있습니다." },
+    { en: "我们需要总部的支持。", py: "Wǒmen xūyào zǒngbù de zhīchí.", ko: "본사의 지원이 필요합니다." },
+    { en: "这件事客户很着急。", py: "Zhè jiàn shì kèhù hěn zháojí.", ko: "고객 쪽에서 급한 건입니다." },
+    { en: "我们先想想怎么解决吧。", py: "Wǒmen xiān xiǎngxiang zěnme jiějué ba.", ko: "해결 방법에 집중합시다." },
+    { en: "请等一下，我找一下文件。", py: "Qǐng děng yíxià, wǒ zhǎo yíxià wénjiàn.", ko: "파일 찾을 동안 잠시만 기다려 주시겠어요?" },
+    { en: "不好意思，我还有别的会，先退出了。", py: "Bù hǎoyìsi, wǒ hái yǒu bié de huì, xiān tuìchū le.", ko: "죄송하지만 다른 회의가 있어서 먼저 나가야 합니다." },
+  ]},
+  { title: "9. 정리 & 마무리", sub: "总结与结束", items: [
+    { en: "我总结一下我们今天的决定。", py: "Wǒ zǒngjié yíxià wǒmen jīntiān de juédìng.", ko: "합의한 내용을 정리하겠습니다." },
+    { en: "下一步是___。", py: "Xià yí bù shì ___.", ko: "다음 단계는 ___입니다." },
+    { en: "这件事由___负责，下周之前完成。", py: "Zhè jiàn shì yóu ___ fùzé, xià zhōu zhīqián wánchéng.", ko: "이 건은 ___님이 다음 주까지 처리하겠습니다.", note: "누가, 언제까지 할지 말로 확인하기" },
+    { en: "我有没有漏掉什么？", py: "Wǒ yǒu méiyǒu lòudiào shénme?", ko: "제가 빠뜨린 게 있나요?", note: "정리한 다음에 한마디" },
+    { en: "大家还有别的问题要讨论吗？", py: "Dàjiā hái yǒu bié de wèntí yào tǎolùn ma?", ko: "더 논의하고 싶은 내용 있으신가요?" },
+    { en: "会后我会把总结用邮件发给大家。", py: "Huì hòu wǒ huì bǎ zǒngjié yòng yóujiàn fā gěi dàjiā.", ko: "콜 끝나고 요약해서 이메일로 보내드리겠습니다." },
+    { en: "我们下周再开一次会吧。", py: "Wǒmen xià zhōu zài kāi yí cì huì ba.", ko: "다음 주에 후속 콜을 하시죠." },
+    { en: "我来发会议邀请。", py: "Wǒ lái fā huìyì yāoqǐng.", ko: "제가 회의 초대를 보내겠습니다." },
+    { en: "今天我们早点结束吧。", py: "Jīntiān wǒmen zǎodiǎn jiéshù ba.", ko: "오늘은 조금 일찍 끝내겠습니다.", note: "예정보다 일찍 끝날 때" },
+    { en: "谢谢大家，祝大家工作顺利！", py: "Xièxie dàjiā, zhù dàjiā gōngzuò shùnlì!", ko: "모두 시간 내주셔서 감사합니다. 좋은 하루 보내세요!" },
+  ]},
+];
+
 // 회사에서 자주 쓰는 말: 업무 중 가볍게 주고받는 말과 농담
 const OFFICE = [
   { title: "출근·아침 인사", sub: "早上打招呼", items: [
@@ -939,15 +1056,26 @@ function studyHTML() {
   </div>` + notes + rounds;
 }
 
+// 컨퍼런스콜: 맨 위 목차 + 상황별 묶음. 새 묶음은 CALLS에 넣으면 목차에 자동으로 들어감.
+function callsHTML() {
+  const total = CALLS.reduce((n, g) => n + g.items.length, 0);
+  return `<div class="vindex" id="cindex"><div class="vindex-head">컨퍼런스콜 구문 <small>${total}개 · 누르면 바로 이동</small></div>
+    <div class="vindex-chips">${CALLS.map((g, i) => `<a class="chip" href="#cg-${i}" data-jump="cg-${i}">${esc(g.title)} <b>${g.items.length}</b></a>`).join('')}</div>
+  </div>` + CALLS.map((g, i) => `<div class="group" id="cg-${i}"><h2>${esc(g.title)} <small>${esc(g.sub || '')}</small><a class="totop" href="#cindex" data-jump="cindex">↑ 목차</a></h2>
+    ${g.items.map(it => cardHTML(it)).join('')}
+  </div>`).join('');
+}
+
 function render() {
   document.getElementById('panel-phrases').innerHTML = groupsHTML(PHRASES);
   document.getElementById('panel-soften').innerHTML = groupsHTML(SOFTEN);
+  document.getElementById('panel-calls').innerHTML = callsHTML();
   document.getElementById('panel-office').innerHTML = groupsHTML(OFFICE);
 
   document.getElementById('panel-vocab').innerHTML = vocabHTML();
   document.getElementById('panel-study').innerHTML = studyHTML();
 
-  const all = [...PHRASES, ...SOFTEN, ...OFFICE, ...VOCAB_BASE].flatMap(g => g.items);
+  const all = [...PHRASES, ...SOFTEN, ...CALLS, ...OFFICE, ...VOCAB_BASE].flatMap(g => g.items);
   const starredItems = all.filter((it, i, arr) => stars.has(keyOf(it)) && arr.findIndex(x => keyOf(x) === keyOf(it)) === i);
   document.getElementById('panel-starred').innerHTML = groupsHTML([{ title: '즐겨찾기', sub: '발표 전에 빠르게 훑어보기', items: starredItems, empty: '☆를 눌러 자주 볼 문장을 모아두세요.' }]);
 
