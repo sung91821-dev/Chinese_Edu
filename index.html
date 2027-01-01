@@ -103,6 +103,7 @@
     .en { color: var(--text-strong); font-size: 1.05rem; font-weight: 600; }
     .py { color: var(--primary); font-size: 0.92rem; margin-top: 1px; }
     .ko { color: var(--muted); font-size: 0.95rem; margin-top: 2px; }
+    .src { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
     .note { color: var(--accent); font-size: 0.85rem; margin-top: 4px; }
     .ex { margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--primary); background: rgba(127,127,127,0.08); border-radius: 6px; }
     .ex-s { font-size: 0.95rem; }
@@ -203,6 +204,7 @@
       <button data-tab="vocab">업무 단어</button>
       <button data-tab="calls">컨퍼런스콜</button>
       <button data-tab="office">회사 대화·농담</button>
+      <button data-tab="quotes">드라마·영화 명대사</button>
       <button data-tab="starred">★ 즐겨찾기</button>
       <button data-tab="script">작문 연습</button>
       <button data-tab="study">개인추가공부</button>
@@ -221,6 +223,7 @@
     <section class="panel" id="panel-vocab"></section>
     <section class="panel" id="panel-calls"></section>
     <section class="panel" id="panel-office"></section>
+    <section class="panel" id="panel-quotes"></section>
     <section class="panel" id="panel-starred"></section>
     <section class="panel" id="panel-study"></section>
     <section class="panel" id="panel-script">
@@ -948,6 +951,37 @@ const OFFICE = [
   ]},
 ];
 
+// 드라마·영화 명대사: 중화권 작품의 원래 대사. 새 대사는 src(작품·연도·인물)와 함께 넣기.
+const QUOTES = [
+  { title: "도전과 용기", sub: "勇气", items: [
+    { en: "我想试试。", py: "Wǒ xiǎng shìshi.", ko: "한번 해 보고 싶어요.", src: "영화 너자 2 (哪吒之魔童闹海, 2025)", note: "\"이 세상을 바꾸고 싶은 거냐?\"라는 물음에 대한 대답. 회사에서도 그대로 쓸 수 있어요", w: [["想", "xiǎng", "~하고 싶다"], ["试试", "shìshi", "한번 해 보다"]] },
+    { en: "我命由我不由天！", py: "Wǒ mìng yóu wǒ bù yóu tiān!", ko: "내 운명은 하늘이 아니라 내가 정한다!", src: "영화 너자 (哪吒之魔童降世, 2019) · 너자", w: [["命", "mìng", "운명"], ["由", "yóu", "~에 달려 있다"], ["天", "tiān", "하늘"]] },
+    { en: "若前方无路，我便踏出一条路！", py: "Ruò qiánfāng wú lù, wǒ biàn tàchū yì tiáo lù!", ko: "앞에 길이 없다면 내가 길을 내겠다!", src: "영화 너자 2 (哪吒之魔童闹海, 2025)", note: "若·便은 글에서 쓰는 말투예요. 말할 때는 如果·就를 써요", w: [["若", "ruò", "만약"], ["前方", "qiánfāng", "앞쪽"], ["踏出", "tàchū", "밟아 내다"]] },
+    { en: "不抛弃，不放弃。", py: "Bù pāoqì, bú fàngqì.", ko: "버리지 않고, 포기하지 않는다.", src: "드라마 사병돌격 (士兵突击, 2006)", note: "팀워크를 말할 때 지금도 자주 인용돼요", w: [["抛弃", "pāoqì", "버리다"], ["放弃", "fàngqì", "포기하다"]] },
+    { en: "想要和得到，中间还有两个字，那就是要做到。", py: "Xiǎng yào hé dédào, zhōngjiān hái yǒu liǎng gè zì, nà jiùshì yào zuòdào.", ko: "원하는 것과 얻는 것 사이에는 두 글자가 더 있다. 바로 '해내는 것'이다.", src: "드라마 사병돌격 (士兵突击, 2006)", note: "두 글자는 做到(해내다)예요", w: [["得到", "dédào", "얻다"], ["中间", "zhōngjiān", "사이"], ["做到", "zuòdào", "해내다"]] },
+    { en: "不是非得赢，我只是不想输！", py: "Bú shì fēiděi yíng, wǒ zhǐshì bù xiǎng shū!", ko: "꼭 이겨야 하는 건 아니야. 그냥 지고 싶지 않을 뿐이야!", src: "영화 페가수스 (飞驰人生, 2019)", w: [["非得", "fēiděi", "꼭 ~해야 한다"], ["赢", "yíng", "이기다"], ["输", "shū", "지다"]] },
+  ]},
+  { title: "삶에 대하여", sub: "人生", items: [
+    { en: "往前看，别回头！", py: "Wǎng qián kàn, bié huítóu!", ko: "앞을 봐, 뒤돌아보지 말고!", src: "드라마 만장적계절 (漫长的季节, 2023) · 왕샹", w: [["往前", "wǎng qián", "앞으로"], ["别", "bié", "~하지 마"], ["回头", "huítóu", "뒤돌아보다"]] },
+    { en: "今天比昨天好，这就是希望。", py: "Jīntiān bǐ zuótiān hǎo, zhè jiùshì xīwàng.", ko: "오늘이 어제보다 나으면, 그게 바로 희망이다.", src: "드라마 사병돌격 (士兵突击, 2006)", note: "A 比 B + 형용사 = A가 B보다 ~하다", w: [["比", "bǐ", "~보다"], ["希望", "xīwàng", "희망"]] },
+    { en: "好好活就是做很多很多有意义的事。", py: "Hǎohǎo huó jiùshì zuò hěn duō hěn duō yǒu yìyì de shì.", ko: "잘 산다는 건 의미 있는 일을 아주 많이 하는 것이다.", src: "드라마 사병돌격 (士兵突击, 2006)", w: [["好好", "hǎohǎo", "잘, 제대로"], ["活", "huó", "살다"], ["意义", "yìyì", "의미"]] },
+    { en: "希望，是这个时代像钻石一样珍贵的东西。", py: "Xīwàng, shì zhège shídài xiàng zuànshí yíyàng zhēnguì de dōngxi.", ko: "희망은 이 시대에 다이아몬드처럼 귀한 것이다.", src: "영화 유랑지구 (流浪地球, 2019) · 둬둬", note: "像 A 一样 = A처럼", w: [["时代", "shídài", "시대"], ["钻石", "zuànshí", "다이아몬드"], ["珍贵", "zhēnguì", "귀하다"]] },
+    { en: "念念不忘，必有回响。", py: "Niànniàn bú wàng, bì yǒu huíxiǎng.", ko: "잊지 않고 계속 마음에 두면 반드시 메아리가 돌아온다.", src: "영화 일대종사 (一代宗师, 2013)", w: [["忘", "wàng", "잊다"], ["必", "bì", "반드시"], ["回响", "huíxiǎng", "메아리"]] },
+    { en: "要想人前显贵，必得人后受罪。", py: "Yào xiǎng rén qián xiǎnguì, bì děi rén hòu shòuzuì.", ko: "남들 앞에서 빛나려면 보이지 않는 곳에서 고생해야 한다.", src: "영화 패왕별희 (霸王别姬, 1993)", note: "발표 연습에도 딱 맞는 말이에요", w: [["显贵", "xiǎnguì", "빛나다, 귀해지다"], ["受罪", "shòuzuì", "고생하다"]] },
+  ]},
+  { title: "회사에서도 통하는 대사", sub: "工作中也能用", items: [
+    { en: "让子弹飞一会儿。", py: "Ràng zǐdàn fēi yíhuìr.", ko: "총알이 좀 날아가게 두자.", src: "영화 양자탄비 (让子弹飞, 2010) · 장마쯔", note: "'결과가 나올 때까지 조금 기다려 보자'는 뜻으로 지금도 많이 써요", w: [["让", "ràng", "~하게 두다"], ["子弹", "zǐdàn", "총알"], ["一会儿", "yíhuìr", "잠깐"]] },
+    { en: "道路千万条，安全第一条。", py: "Dàolù qiān wàn tiáo, ānquán dì yī tiáo.", ko: "길은 수없이 많지만 안전이 첫째다.", src: "영화 유랑지구 (流浪地球, 2019)", note: "안전 이야기를 할 때 쓰면 중국 고객이 바로 알아들어요", w: [["道路", "dàolù", "도로"], ["安全", "ānquán", "안전"], ["第一", "dì yī", "첫째"]] },
+    { en: "臣妾做不到啊！", py: "Chénqiè zuò bu dào a!", ko: "신첩은 못 하겠사옵니다!", src: "드라마 견환전 (甄嬛传, 2011) · 황후", note: "무리한 부탁을 받았을 때 친한 사이에서 농담으로 써요", w: [["臣妾", "chénqiè", "신첩 (사극 말투)"], ["做不到", "zuò bu dào", "해낼 수 없다"]] },
+    { en: "再冷，也不该拿别人的血来暖自己。", py: "Zài lěng, yě bù gāi ná biérén de xuè lái nuǎn zìjǐ.", ko: "아무리 추워도 남의 피로 자기를 데워서는 안 된다.", src: "드라마 견환전 (甄嬛传, 2011) · 견환", note: "再 ~ 也 = 아무리 ~해도", w: [["冷", "lěng", "춥다"], ["别人", "biérén", "다른 사람"], ["暖", "nuǎn", "따뜻하게 하다"]] },
+  ]},
+  { title: "홍콩 영화", sub: "원래는 광둥어, 여기서는 표준어로 적었어요", items: [
+    { en: "做人如果没有梦想，那跟咸鱼有什么分别？", py: "Zuòrén rúguǒ méiyǒu mèngxiǎng, nà gēn xiányú yǒu shénme fēnbié?", ko: "사람이 꿈이 없으면 절인 생선과 뭐가 달라?", src: "영화 소림축구 (少林足球, 2001)", note: "咸鱼(절인 생선)는 의욕 없는 사람을 뜻하는 말로도 써요", w: [["梦想", "mèngxiǎng", "꿈"], ["咸鱼", "xiányú", "절인 생선"], ["分别", "fēnbié", "차이"]] },
+    { en: "努力！奋斗！", py: "Nǔlì! Fèndòu!", ko: "노력! 분투!", src: "영화 희극지왕 (喜剧之王, 1999) · 주성치", w: [["努力", "nǔlì", "노력하다"], ["奋斗", "fèndòu", "분투하다"]] },
+    { en: "我养你呀！", py: "Wǒ yǎng nǐ ya!", ko: "내가 먹여 살릴게!", src: "영화 희극지왕 (喜剧之王, 1999) · 주성치", note: "중화권에서 아주 유명한 사랑 고백이에요", w: [["养", "yǎng", "먹여 살리다"]] },
+  ]},
+];
+
 /* ───────────── 저장소 (이 브라우저에만) ───────────── */
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
@@ -966,11 +1000,13 @@ function cardHTML(it, opts = {}) {
   const main = it.from
     ? `<div class="pair"><div class="from">${esc(it.from)}</div><div class="arrow">→</div><div class="en">${esc(it.en)}</div></div>`
     : `<div class="en">${esc(it.en)}</div>`;
-  return `<div class="card" data-search="${esc(norm(it.en + ' ' + (it.py||'') + ' ' + it.ko + ' ' + (it.from||'') + ' ' + (it.note||'') + ' ' + (it.ex ? it.ex.join(' ') : '')))}">
+  return `<div class="card" data-search="${esc(norm(it.en + ' ' + (it.py||'') + ' ' + it.ko + ' ' + (it.from||'') + ' ' + (it.src||'') + ' ' + (it.note||'') + ' ' + (it.ex ? it.ex.join(' ') : '')))}">
     <div class="body">${main}
       ${it.py ? `<div class="py">${esc(it.py)}</div>` : ''}
       <div class="ko">${esc(it.ko)}</div>
+      ${it.src ? `<div class="src">🎬 ${esc(it.src)}</div>` : ''}
       ${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}
+      ${it.w && !it.ex ? `<div class="ex-w">${it.w.map(x => `<span class="wd"><b>${esc(x[0])}</b> <i>${esc(x[1])}</i> ${esc(x[2])}</span>`).join('')}</div>` : ''}
       ${it.ex ? `<div class="ex"><div class="ex-s"><span class="ex-tag">예문</span>${esc(it.ex[0])} <button class="exsay" data-act="say" data-text="${esc(it.ex[0])}" title="예문 듣기">🔊</button></div><div class="ex-py">${esc(it.ex[1])}</div><div class="ex-ko">${esc(it.ex[2])}</div>${it.w ? `<div class="ex-w">${it.w.map(x => `<span class="wd"><b>${esc(x[0])}</b> <i>${esc(x[1])}</i> ${esc(x[2])}</span>`).join('')}</div>` : ''}</div>` : ''}
     </div>
     <div class="actions">
@@ -1066,16 +1102,27 @@ function callsHTML() {
   </div>`).join('');
 }
 
+// 드라마·영화 명대사: 맨 위 목차 + 주제별 묶음. 새 묶음은 QUOTES에 넣으면 목차에 자동으로 들어감.
+function quotesHTML() {
+  const total = QUOTES.reduce((n, g) => n + g.items.length, 0);
+  return `<div class="vindex" id="qindex"><div class="vindex-head">드라마·영화 명대사 <small>${total}개 · 누르면 바로 이동</small></div>
+    <div class="vindex-chips">${QUOTES.map((g, i) => `<a class="chip" href="#qg-${i}" data-jump="qg-${i}">${esc(g.title)} <b>${g.items.length}</b></a>`).join('')}</div>
+  </div>` + QUOTES.map((g, i) => `<div class="group" id="qg-${i}"><h2>${esc(g.title)} <small>${esc(g.sub || '')}</small><a class="totop" href="#qindex" data-jump="qindex">↑ 목차</a></h2>
+    ${g.items.map(it => cardHTML(it)).join('')}
+  </div>`).join('');
+}
+
 function render() {
   document.getElementById('panel-phrases').innerHTML = groupsHTML(PHRASES);
   document.getElementById('panel-soften').innerHTML = groupsHTML(SOFTEN);
   document.getElementById('panel-calls').innerHTML = callsHTML();
   document.getElementById('panel-office').innerHTML = groupsHTML(OFFICE);
+  document.getElementById('panel-quotes').innerHTML = quotesHTML();
 
   document.getElementById('panel-vocab').innerHTML = vocabHTML();
   document.getElementById('panel-study').innerHTML = studyHTML();
 
-  const all = [...PHRASES, ...SOFTEN, ...CALLS, ...OFFICE, ...VOCAB_BASE].flatMap(g => g.items);
+  const all = [...PHRASES, ...SOFTEN, ...CALLS, ...OFFICE, ...QUOTES, ...VOCAB_BASE].flatMap(g => g.items);
   const starredItems = all.filter((it, i, arr) => stars.has(keyOf(it)) && arr.findIndex(x => keyOf(x) === keyOf(it)) === i);
   document.getElementById('panel-starred').innerHTML = groupsHTML([{ title: '즐겨찾기', sub: '발표 전에 빠르게 훑어보기', items: starredItems, empty: '☆를 눌러 자주 볼 문장을 모아두세요.' }]);
 
